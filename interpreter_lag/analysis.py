@@ -297,6 +297,60 @@ def align_segments(
 auto_pair_segments = align_segments
 
 
+# Jendela tugas untuk interpreting simultan. Rekaman sering sudah berjalan
+# sebelum sumber diputar dan masih berjalan sesudahnya, sehingga obrolan di luar
+# tugas (mis. "glossary-nya nyala ya?") ikut tertranskripsi dan dipasangkan
+# dengan kalimat sumber pertama/terakhir.
+WINDOW_LEAD_MARGIN = 0.3   # segmen yang selesai sebelum onset sumber + 0,3 dtk = sebelum tugas
+WINDOW_TAIL_PAUSE = 1.5    # sesudah sumber selesai, ujaran setelah jeda >= 1,5 dtk pertama = sesudah tugas
+WINDOW_TAIL_MAX = 15.0     # batas keras: mulai > 15 dtk setelah sumber selesai
+
+
+def trim_to_source_window(
+    native_segments: list[Segment],
+    interpreter_segments: list[Segment],
+) -> tuple[list[Segment], list[Segment]]:
+    """Pisahkan segmen penerjemah di luar jendela tugas (khusus mode simultan).
+
+    Penerjemah simultan tidak mungkin mulai menerjemahkan sebelum sumber
+    berbunyi, dan setelah sumber selesai ia menuntaskan kalimat terakhir tanpa
+    jeda panjang. Aturan ekor diterapkan per penutur agar jeda satu penerjemah
+    tidak memotong penerjemah lain. Mengembalikan (dipertahankan, dibuang),
+    keduanya urut waktu; indeks tidak diubah.
+    """
+    if not native_segments or not interpreter_segments:
+        return list(interpreter_segments), []
+    source_start = min(seg.start for seg in native_segments)
+    source_end = max(seg.end for seg in native_segments)
+
+    dropped: set[int] = set()
+    by_speaker: dict[str, list[Segment]] = {}
+    for seg in sorted(interpreter_segments, key=lambda s: s.start):
+        if seg.end < source_start + WINDOW_LEAD_MARGIN:
+            dropped.add(id(seg))
+        else:
+            by_speaker.setdefault(seg.speaker, []).append(seg)
+
+    for segments in by_speaker.values():
+        cutoff = source_end + WINDOW_TAIL_MAX
+        # Jeda dihitung hanya di antara segmen yang masih berbunyi sesudah sumber
+        # selesai: jeda sebelum kalimat terakhir yang tertinggal adalah EVS biasa.
+        tail = [seg for seg in segments if seg.end > source_end]
+        for prev, seg in zip(tail, tail[1:]):
+            if seg.start - prev.end >= WINDOW_TAIL_PAUSE:
+                cutoff = min(cutoff, seg.start - 0.01)
+                break
+        for seg in segments:
+            if seg.start > cutoff:
+                dropped.add(id(seg))
+
+    ordered = sorted(interpreter_segments, key=lambda s: s.start)
+    return (
+        [seg for seg in ordered if id(seg) not in dropped],
+        [seg for seg in ordered if id(seg) in dropped],
+    )
+
+
 def _segment_in(record: LagRecord, segment: Segment) -> bool:
     return segment in record.natives or segment in record.interpreters
 

@@ -9,6 +9,7 @@
 !/CITATION.cff
 !/CHANGELOG.md
 !/requirements.txt
+!/requirements-semantic.txt
 !/interpreter_lag_gui.py
 !/interpreter_lag/
 !/docs/

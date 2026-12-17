@@ -9,8 +9,8 @@ abstract: >-
   computation and categorisation, and a confidence-triaged verification
   interface.
 type: software
-version: 1.0.0
-date-released: "2026-11-17"
+version: 1.1.0
+date-released: "2026-12-17"
 license: MIT
 repository-code: "https://github.com/diks15/evsae"
 keywords:

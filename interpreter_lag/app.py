@@ -27,6 +27,8 @@ from .analysis import (
     remove_pair,
     renumber_pairs,
     summarize_lags,
+    WINDOW_LEAD_MARGIN,
+    trim_to_source_window,
 )
 from .diarization import (
     build_speaker_tracks,
@@ -36,6 +38,7 @@ from .diarization import (
     write_wav,
 )
 from . import i18n
+from . import semantic
 from .i18n import category_description, category_label, t
 from .transcription import app_base_dir, transcribe_media
 from .ui_platform import bind_wheel, ui_font, unbind_wheel, wheel_units
@@ -167,6 +170,12 @@ class InterpreterLagApp:
 
         self.model_var = tk.StringVar(value="small")
         self.mode_var = tk.StringVar(value="Simultaneous")
+        # Mati secara bawaan: aturan jendela hanya sahih bila offset rekaman benar.
+        self.trim_window_var = tk.BooleanVar(value=False)
+        # Mati secara bawaan: pemasangan waktu + makna butuh pustaka opsional
+        # (sentence-transformers) dan model tambahan (lihat semantic.py).
+        self.semantic_var = tk.BooleanVar(value=False)
+        self._job_semantic = False
         self.language_var = tk.StringVar(value=i18n.LANGUAGES[i18n.get_language()])
         self.native_file_var = tk.StringVar(value=t("file.none_sl"))
         self.native_offset_var = tk.StringVar(value="0")
@@ -224,6 +233,7 @@ class InterpreterLagApp:
         style.configure("TLabel", background=c["bg"], foreground=c["text"])
         style.configure("Surface.TLabel", background=c["surface"], foreground=c["text"])
         style.configure("Muted.TLabel", background=c["surface"], foreground=c["muted"])
+        style.configure("Surface.TCheckbutton", background=c["surface"], foreground=c["text"])
         style.configure(
             "Footer.TLabel",
             background=c["bg"],
@@ -584,6 +594,20 @@ class InterpreterLagApp:
         mode_box.pack(fill=tk.X, pady=(2, 6))
         mode_box.bind("<<ComboboxSelected>>", self.on_mode_change)
         hint(t("hint.mode"))
+        ttk.Checkbutton(
+            parent,
+            text=t("side.trim_window"),
+            variable=self.trim_window_var,
+            style="Surface.TCheckbutton",
+        ).pack(anchor="w", pady=(4, 2))
+        hint(t("hint.trim_window"))
+        ttk.Checkbutton(
+            parent,
+            text=t("side.semantic"),
+            variable=self.semantic_var,
+            style="Surface.TCheckbutton",
+        ).pack(anchor="w", pady=(4, 2))
+        hint(t("hint.semantic"))
 
         self.analyze_button = ttk.Button(
             parent,
@@ -1452,6 +1476,13 @@ class InterpreterLagApp:
         ]
         self._job_native_path = self.native_path
         self._job_interp_paths = list(self.interpreter_paths)
+        self._job_mode = MODE_LABELS.get(self.mode_var.get(), MODE_SIMULTANEOUS)
+        self._job_trim = (
+            self._job_mode == MODE_SIMULTANEOUS and bool(self.trim_window_var.get())
+        )
+        if not self._semantic_ready():
+            return
+        self._job_semantic = bool(self.semantic_var.get())
 
         self._set_processing(True)
         self.status_var.set(t("st.transcribing"))
@@ -1485,16 +1516,25 @@ class InterpreterLagApp:
                 self.worker_queue.put(
                     ("status", t("st.transcribe_tl", progress=progress))
                 )
+                offset = (
+                    self._interp_offsets[slot - 1]
+                    if slot - 1 < len(self._interp_offsets)
+                    else 0.0
+                )
+                # Opsi jendela tugas: kata yang selesai sebelum sumber berbunyi
+                # (obrolan, sisa teks sebelumnya) dibuang per kata, pada
+                # timeline file penerjemah ini (dikurangi offset-nya).
+                ignore_before = (
+                    min(seg.start for seg in native) + WINDOW_LEAD_MARGIN - offset
+                    if native and self._job_trim
+                    else None
+                )
                 segments = transcribe_media(
                     path,
                     model,
                     language=INTERPRETER_LANGUAGE,
                     source=SOURCE_INTERPRETER,
-                )
-                offset = (
-                    self._interp_offsets[slot - 1]
-                    if slot - 1 < len(self._interp_offsets)
-                    else 0.0
+                    ignore_before=ignore_before,
                 )
                 self._shift_segments(segments, offset)
                 label = f"P{slot}"
@@ -1509,10 +1549,17 @@ class InterpreterLagApp:
                     interpreter_audios.append(None)
 
             interpreter.sort(key=lambda seg: seg.start)
+            outside: list[Segment] = []
+            if self._job_trim:
+                # Opsi pengguna: obrolan sebelum sumber diputar / sesudah tugas
+                # selesai tidak ikut dipasangkan (lihat trim_to_source_window).
+                interpreter, outside = trim_to_source_window(native, interpreter)
             for position, segment in enumerate(interpreter, start=1):
                 segment.index = position
 
-            records = align_segments(native, interpreter)
+            records, semantic_error = self._pair_segments(
+                native, interpreter, self._job_semantic, report=self.worker_queue.put
+            )
 
             self.worker_queue.put(("status", t("st.loading_audio")))
             try:
@@ -1524,7 +1571,10 @@ class InterpreterLagApp:
             interpreter_audio = self._mix_audio(interpreter_audios)
 
             self.worker_queue.put(
-                ("success", native, interpreter, records, native_audio, interpreter_audio)
+                (
+                    "success", native, interpreter, records, native_audio,
+                    interpreter_audio, len(outside), semantic_error,
+                )
             )
         except Exception as exc:  # noqa: BLE001 - ditampilkan ke pengguna
             self.worker_queue.put(("error", str(exc)))
@@ -1603,7 +1653,14 @@ class InterpreterLagApp:
             self._rebuild_indexes()
             self.waveform_editor.set_audio(message[4], message[5])
             self.refresh_all()
-            self.status_var.set(t("st.analysis_done"))
+            status = t("st.analysis_done")
+            if message[6]:
+                status += " " + t("st.outside_window", count=message[6])
+            self.status_var.set(status)
+            if message[7]:
+                messagebox.showwarning(
+                    t("msg.warning"), t("msg.semantic_failed", error=message[7])
+                )
         else:
             self.status_var.set(t("st.analysis_failed"))
             messagebox.showerror(t("msg.error"), message[1])
@@ -1728,9 +1785,55 @@ class InterpreterLagApp:
             t("msg.confirm"), t("msg.realign_confirm")
         ):
             return
-        self.records = align_segments(self.native_segments, self.interpreter_segments)
+        if not self._semantic_ready():
+            return
+        use_semantic = bool(self.semantic_var.get())
+        if use_semantic:
+            self.status_var.set(t("st.semantic"))
+            self.master.config(cursor="watch")
+            self.master.update_idletasks()
+        try:
+            self.records, error = self._pair_segments(
+                self.native_segments, self.interpreter_segments, use_semantic
+            )
+        finally:
+            self.master.config(cursor="")
         self.refresh_all()
-        self.status_var.set(t("st.realigned"))
+        if error:
+            messagebox.showwarning(t("msg.warning"), t("msg.semantic_failed", error=error))
+        self.status_var.set(
+            t("st.realigned_semantic") if use_semantic and not error else t("st.realigned")
+        )
+
+    def _semantic_ready(self) -> bool:
+        """Cek pustaka pemasangan makna sebelum dipakai; tawarkan pemasangan waktu."""
+        if not self.semantic_var.get() or semantic.is_installed():
+            return True
+        if messagebox.askyesno(t("msg.warning"), t("msg.semantic_missing")):
+            self.semantic_var.set(False)
+            return True
+        return False
+
+    @staticmethod
+    def _pair_segments(
+        native: list[Segment],
+        interpreter: list[Segment],
+        use_semantic: bool,
+        report=None,
+    ) -> tuple[list[LagRecord], str]:
+        """Pasangkan segmen; bila pemasangan makna gagal, kembali ke DTW waktu.
+
+        Mengembalikan (records, pesan_galat). Pesan kosong berarti berhasil
+        dengan metode yang diminta.
+        """
+        if use_semantic:
+            try:
+                if report:
+                    report(("status", t("st.semantic")))
+                return semantic.align_segments_semantic(native, interpreter), ""
+            except Exception as exc:  # noqa: BLE001 - torch/model gagal dimuat
+                return align_segments(native, interpreter), str(exc)
+        return align_segments(native, interpreter), ""
 
     def open_split_dialog(self) -> None:
         """Buka dialog preprocessing pemisah rekaman multi-penerjemah."""
@@ -1979,12 +2082,19 @@ class InterpreterLagApp:
             "version": self.SESSION_VERSION,
             "model": self.model_var.get(),
             "mode": self.mode_var.get(),
-            "native_path": self.native_path,
+            # Path absolut: sesi tetap menemukan audionya walau EVSAE dijalankan
+            # dari folder lain (pintasan, versi portabel).
+            "native_path": os.path.abspath(self.native_path) if self.native_path else "",
             "native_offset": self._parse_offset(self.native_offset_var.get()),
-            "interpreter_paths": self.interpreter_paths,
+            "interpreter_paths": [
+                os.path.abspath(path) if path else "" for path in self.interpreter_paths
+            ],
             "interpreter_offsets": [
                 self._parse_offset(var.get()) for var in self.interpreter_offset_vars
             ],
+            # Metode pemasangan otomatis terakhir (pengaturan, bukan hasil):
+            # "semantic" = waktu + makna, "time" = DTW waktu.
+            "pairing": "semantic" if self.semantic_var.get() else "time",
             "native_segments": [
                 self._segment_to_dict(seg) for seg in self.native_segments
             ],
@@ -2068,11 +2178,16 @@ class InterpreterLagApp:
             self.mode_var.set(data["mode"])
 
         self._demo_active = False
-        self.native_path = str(data.get("native_path", ""))
+        session_dir = os.path.dirname(os.path.abspath(filepath))
+        self.native_path = self._resolve_media_path(str(data.get("native_path", "")), session_dir)
         self._apply_file_labels()
         self.native_offset_var.set(f"{data.get('native_offset', 0):g}")
+        self.semantic_var.set(data.get("pairing") == "semantic")
 
-        paths = [str(p) for p in data.get("interpreter_paths", [""])] or [""]
+        paths = [
+            self._resolve_media_path(str(p), session_dir)
+            for p in data.get("interpreter_paths", [""])
+        ] or [""]
         self.interp_count_var.set(str(max(1, min(len(paths), 4))))
         self.interpreter_paths = paths
         self._rebuild_interpreter_inputs()
@@ -2118,6 +2233,42 @@ class InterpreterLagApp:
 
         self.refresh_all()
         self.status_var.set(t("st.session_loaded", name=os.path.basename(filepath)))
+
+        missing = [
+            path
+            for path in [self.native_path, *self.interpreter_paths]
+            if path and not os.path.exists(path)
+        ]
+        if missing:
+            messagebox.showwarning(
+                t("msg.warning"),
+                t("msg.session_audio_missing", files="\n".join(missing)),
+            )
+
+    @staticmethod
+    def _resolve_media_path(path: str, session_dir: str) -> str:
+        """Cari file audio sesi: path apa adanya, relatif ke folder file sesi,
+        relatif ke folder kerja atau ke folder induk sesi, lalu nama file saja di folder sesi.
+
+        Sesi lama menyimpan path relatif terhadap folder tempat EVSAE dijalankan;
+        bila EVSAE dibuka dari tempat lain, audio tidak ditemukan dan Editor
+        Waveform kosong tanpa penjelasan.
+        """
+        if not path:
+            return ""
+        candidates = [path]
+        if not os.path.isabs(path):
+            candidates += [os.path.join(session_dir, path), os.path.abspath(path)]
+            # Path relatif terhadap folder proyek: coba setiap folder induk sesi.
+            parent = session_dir
+            while os.path.dirname(parent) != parent:
+                parent = os.path.dirname(parent)
+                candidates.append(os.path.join(parent, path))
+        candidates.append(os.path.join(session_dir, os.path.basename(path.replace("\\", "/"))))
+        for candidate in candidates:
+            if os.path.exists(candidate):
+                return os.path.normpath(candidate)
+        return path
 
     # ------------------------------------------------------------------ export
     def export_csv(self) -> None:

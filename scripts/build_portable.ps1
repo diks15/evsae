@@ -42,6 +42,7 @@ python -m PyInstaller `
     --exclude-module tensorflow `
     --exclude-module keras `
     --exclude-module transformers `
+    --exclude-module sentence_transformers `
     --exclude-module datasets `
     --exclude-module pyarrow `
     --exclude-module h5py `

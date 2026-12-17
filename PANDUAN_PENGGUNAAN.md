@@ -81,6 +81,21 @@ Semua pengaturan ada di **sidebar kiri** (bisa di-scroll bila window pendek):
 
 > Hasil transkripsi **deterministik**: file yang sama selalu menghasilkan transkrip dan angka yang sama.
 
+Cara transkrip Bahasa Sasaran (penerjemah) disusun:
+- Segmen dipecah di tanda baca kalimat **dan** di setiap jeda ≥ 1 detik. Tanpa ini, beberapa kalimat (atau obrolan + awal terjemahan) menjadi satu segmen panjang yang waktu mulainya terlalu awal. Jeda berpikir setelah potongan pendek yang belum selesai (paling banyak 3 kata, mis. "Saya tahu bahwa …") tidak memecah segmen.
+- Segmen yang lebih dari 12 detik dipecah lagi, tetapi hanya di jeda yang benar-benar terdengar (≥ 0,3 detik) dengan sisa minimal 5 kata di kedua sisi; bila tidak ada jeda seperti itu, segmen dibiarkan utuh.
+- Waktu mulai segmen digeser ke saat suara benar-benar mulai, karena Whisper sering merentangkan kata pertama setelah hening ke belakang.
+- Pengulangan halusinasi Whisper (kalimat yang sama tertulis berkali-kali) dicegah dan dibuang.
+- Opsional (*Pengaturan → Abaikan ucapan di luar sumber*, mati secara bawaan, hanya mode *Simultaneous*): ucapan yang terekam **sebelum sumber mulai** atau **sesudah tugas selesai** (setelah jeda 1,5 detik pertama begitu sumber berakhir) tidak dipasangkan, dan jumlahnya ditampilkan di kotak STATUS. Nyalakan **hanya bila offset sudah benar**: bila rekaman penerjemah tidak sinkron dengan sumber, terjemahan sungguhan jatuh di luar jendela dan ikut terbuang.
+
+**Pasangkan dengan waktu dan makna** (*Pengaturan*, mati secara bawaan). Pemasangan standar hanya memakai waktu: setiap kalimat sumber wajib mendapat pasangan dan lag terkecil yang masuk akal yang dipilih. Bila juru bahasa melewatkan satu kalimat atau tertinggal jauh, ekor terjemahan sebelumnya ikut dipasangkan ke kalimat sumber berikutnya dan EVS menjadi terlalu pendek. Dengan opsi ini EVSAE juga membandingkan makna kalimat lintas bahasa, boleh membiarkan kalimat sumber tanpa pasangan (omisi) atau segmen BSa tanpa pasangan (adisi), dan menggabungkan paling banyak 3 kalimat sumber dengan 4 segmen BSa. Opsi ini juga berlaku untuk **Selaraskan (DTW)**. Perlu pustaka tambahan:
+
+```
+pip install -r requirements-semantic.txt
+```
+
+Model kemiripan kalimat (±470 MB) diunduh sekali ke folder `models`. Bila pustaka atau model tidak bisa dimuat, EVSAE memakai pemasangan waktu saja dan menampilkan peringatan. Pasangan tetap perlu diperiksa: opsi ini mengurangi pasangan yang bergeser, tetapi tidak menghilangkannya.
+
 ---
 
 ## 4. Membaca Hasil
@@ -210,7 +225,7 @@ Untuk multi-penerjemah, tier bawah menampilkan **campuran** semua track penerjem
 - Seluruh pasangan **termasuk semua koreksi manual**
 - Pengaturan model, mode, path file, offset
 
-**Buka Sesi** → memulihkan semuanya **persis** tanpa transkripsi ulang. Audio waveform dimuat ulang bila file rekaman masih di lokasi yang sama — karena itu **simpan file sesi berdampingan dengan file rekamannya** dalam satu folder.
+**Buka Sesi** → memulihkan semuanya **persis** tanpa transkripsi ulang. Sesi menyimpan path lengkap tiap rekaman. Bila rekaman tidak ada di path itu, EVSAE juga mencarinya relatif terhadap folder file sesi (dan folder induknya) serta file bernama sama di samping file sesi. Bila tetap tidak ditemukan, muncul peringatan berisi daftar file tersebut; pilih ulang file lalu simpan sesi.
 
 Tips: simpan dua kali — `sesi_mentah.json` (sebelum koreksi, sebagai arsip hasil otomatis) dan `sesi_final.json` (setelah verifikasi).
 
@@ -241,7 +256,7 @@ Wajar. Metrik itu mengukur berapa pasangan berbentuk 1:1, bukan kebenaran data. 
 Tidak — otomatis dikecualikan dari semua statistik. Ia dokumentasi omisi/adisi (temuan penelitian).
 
 **Waveform kosong setelah Buka Sesi?**
-File rekaman tidak ditemukan di path semula. Analisis tetap utuh; pindahkan file rekaman kembali ke lokasi lama lalu buka sesi lagi.
+File rekaman tidak ditemukan (EVSAE menampilkan peringatan berisi daftarnya). Analisis tetap utuh; pilih ulang file lewat *Pilih File BSu/BSa*, atau letakkan rekaman di samping file sesi, lalu buka sesi lagi.
 
 **Tidak ada suara saat menekan ▶?**
 Pastikan package `sounddevice` terpasang (versi source), dan perangkat output aktif. Playback bersifat opsional — analisis tidak membutuhkannya.

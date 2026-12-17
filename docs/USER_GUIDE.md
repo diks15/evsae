@@ -1,6 +1,6 @@
 # EVSAE User Guide
 
-Complete manual for Ear-Voice Span Analysis and Editing (EVSAE) v1.0, from
+Complete manual for Ear-Voice Span Analysis and Editing (EVSAE) v1.1, from
 input recordings to verified, exported results. Labels below are those of the
 English interface (*Settings → Language / Bahasa*). An Indonesian version of
 this guide is available in [PANDUAN_PENGGUNAAN.md](../PANDUAN_PENGGUNAAN.md).
@@ -89,6 +89,48 @@ short):
 
 > Transcription is **deterministic**: the same file always yields the same
 > transcript and the same numbers.
+
+How the target-language (interpreter) transcript is built:
+
+- Segments are split at sentence punctuation **and** at every pause of 1 s or
+  more. Interpreters speak in chunks separated by pauses; without this,
+  several sentences (or small talk plus the first rendition) end up in one
+  long segment whose onset is far too early. A thinking pause after a short
+  unfinished phrase (up to three words, e.g. "Saya tahu bahwa ...") does not
+  split the segment.
+- Segments longer than 12 s are split again, but only at a pause you can
+  actually hear (at least 0.3 s) and with at least five words on each side;
+  if there is no such pause the segment is kept whole.
+- A segment's onset is moved to where the voice actually starts, because
+  Whisper often stretches the first word after a silence backwards.
+- Whisper's repetition loops (the same sentence transcribed again and again)
+  are suppressed and removed.
+- Optional (*Settings → Ignore talk outside the source*, off by default,
+  *Simultaneous* mode only): talk recorded **before the source starts** or
+  **after the task ends** (after the first pause of 1.5 s once the source has
+  finished) is not paired, and the status bar reports how many utterances
+  were left out. Turn it on **only when the start offsets are correct**: if
+  the interpreter recording is not synchronised with the source, real
+  renditions fall outside the window and would be removed.
+
+**Pair by timing and meaning** (*Settings*, off by default). The standard
+pairing uses timing only: every source sentence must get a partner, and the
+smallest plausible lag wins. When an interpreter omits a sentence or lags far
+behind, the end of the previous rendition is then paired with the next source
+sentence and the EVS becomes too short. With this option EVSAE also compares
+the meaning of the sentences across languages, may leave a source sentence
+unpaired (omission) or a target segment unpaired (addition), and groups up to
+three source sentences with up to four target segments. It also applies to
+**Re-align (DTW)**. It needs an optional package:
+
+```bash
+pip install -r requirements-semantic.txt
+```
+
+The sentence-similarity model (about 470 MB) is downloaded once to the
+`models` folder. If the package or model cannot be loaded, EVSAE uses
+timing-only pairing and shows a warning. The pairs still need checking:
+the option reduces shifted pairs but does not remove them.
 
 ---
 
@@ -260,9 +302,12 @@ tracks.
 - all pairs, **including every manual correction**;
 - the model, mode, file paths and offsets.
 
-**Open Session** restores everything **exactly**, without re-transcribing. The
-waveforms are reloaded if the recordings are still at the same location, so
-**keep the session file in the same folder as its recordings**.
+**Open Session** restores everything **exactly**, without re-transcribing.
+Sessions store the full path of each recording. When a recording is not found
+there, EVSAE also looks relative to the session file's folder (and its parent
+folders) and for a file with the same name next to the session file. If a
+recording still cannot be found, a warning lists it; choose the file again and
+save the session.
 
 Tip: save twice: `session_raw.json` (before correction, as an archive of the
 automatic result) and `session_final.json` (after verification).
@@ -312,8 +357,9 @@ No. They are automatically excluded from all statistics. They document
 omissions and additions (a research finding in themselves).
 
 **The waveform is empty after Open Session.**
-The recordings were not found at their original path. The analysis is intact;
-move the recordings back to their original location and open the session again.
+The recordings were not found (EVSAE shows a warning listing them). The
+analysis is intact; choose the files again with *Choose SL/TL File*, or put the
+recordings next to the session file, then open the session again.
 
 **No sound when I press ▶.**
 Make sure the `sounddevice` package is installed (source version) and that an

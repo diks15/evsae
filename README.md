@@ -11,7 +11,9 @@ pipeline that is normally done by hand in tools such as ELAN:
 
 1. deterministic speech recognition with word-level timestamps
    ([faster-whisper](https://github.com/SYSTRAN/faster-whisper));
-2. sentence-level re-segmentation so both sides have comparable granularity;
+2. sentence-level re-segmentation so both sides have comparable granularity
+   (interpreter speech is additionally split at pauses; optionally, talk
+   before the source starts or after the task ends can be left out);
 3. source–target alignment with a **causal dynamic time warping (DTW)**
    that never lets the interpreter "start before" the speaker beyond a small
    anticipation tolerance;
@@ -103,6 +105,11 @@ virtual environment and installs the dependencies, later runs open the
 application directly. If macOS blocks the file, right-click it → **Open** →
 **Open** (needed once). Transcription on a Mac always runs on the CPU; Apple
 Silicon handles the `medium` model comfortably.
+
+**Pairing by timing and meaning (optional).** The *Pair by timing and
+meaning* option needs `pip install -r requirements-semantic.txt`
+(sentence-transformers with a CPU build of PyTorch). The model is downloaded
+once to `models/`. It is not included in the portable build.
 
 **Linux.** Install Tk and PortAudio from your distribution, e.g.
 `sudo apt install python3-tk libportaudio2` on Debian/Ubuntu.
@@ -215,6 +222,7 @@ but excluded from all lag statistics.
 ├── interpreter_lag_gui.py      # entry point
 ├── interpreter_lag/
 │   ├── analysis.py             # Segment model, causal DTW alignment, EVS/gap, categories
+│   ├── semantic.py             # optional pairing by timing + cross-language meaning
 │   ├── transcription.py        # faster-whisper wrapper, sentence re-segmentation, GPU/CPU selection
 │   ├── diarization.py          # splitting a mixed multi-interpreter recording
 │   ├── waveform.py             # two-tier waveform editor and playback
@@ -228,6 +236,7 @@ but excluded from all lag statistics.
 ├── scripts/                    # build scripts (see scripts/README.md)
 ├── EVSAE_macOS.command         # double-click launcher for macOS
 ├── requirements.txt
+├── requirements-semantic.txt   # optional: pairing by timing and meaning
 ├── CITATION.cff
 ├── CHANGELOG.md
 └── Licence.txt

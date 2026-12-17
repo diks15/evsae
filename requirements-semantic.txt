@@ -1,0 +1,3 @@
+# Opsional: pemasangan BSu-BSa dengan waktu + makna (opsi "Pair by timing and meaning").
+# Menarik PyTorch (versi CPU cukup). Tidak termasuk di versi portabel.
+sentence-transformers>=3.0

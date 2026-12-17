@@ -25,6 +25,7 @@ TOP = "EVSAE"  # folder induk di dalam zip
 FILES = [
     "interpreter_lag_gui.py",
     "requirements.txt",
+    "requirements-semantic.txt",
     "README.md",
     "PANDUAN_PENGGUNAAN.md",
     "docs/USER_GUIDE.md",

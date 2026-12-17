@@ -22,8 +22,8 @@ DEFAULT_LANGUAGE = "en"
 STRINGS: dict[str, tuple[str, str]] = {
     # ---------------------------------------------------------------- kepala
     "app.title": (
-        "Ear-Voice Span Analysis and Editing (EVSAE) v1.0",
-        "Ear-Voice Span Analysis and Editing (EVSAE) v1.0",
+        "Ear-Voice Span Analysis and Editing (EVSAE) v1.1",
+        "Ear-Voice Span Analysis and Editing (EVSAE) v1.1",
     ),
     "app.subtitle": (
         "Interpreter lag analysis from source- and target-language recordings",
@@ -62,6 +62,30 @@ STRINGS: dict[str, tuple[str, str]] = {
         "Consecutive → gap (end of source to interpreter onset).",
         "Simultaneous → acuan EVS (awal ke awal). "
         "Consecutive → acuan gap (akhir native ke awal penerjemah).",
+    ),
+    "side.trim_window": (
+        "Ignore talk outside the source",
+        "Abaikan ucapan di luar sumber",
+    ),
+    "hint.trim_window": (
+        "Simultaneous mode only. Leaves out target-language talk before the source "
+        "starts and after the task ends. Use it only when the offsets are correct: "
+        "with an unsynchronised recording, real renditions would be removed.",
+        "Hanya mode Simultaneous. Ucapan BSa sebelum sumber mulai dan sesudah tugas "
+        "selesai tidak dipasangkan. Pakai hanya bila offset sudah benar: pada rekaman "
+        "yang tidak sinkron, terjemahan sungguhan ikut terbuang.",
+    ),
+    "side.semantic": (
+        "Pair by timing and meaning",
+        "Pasangkan dengan waktu dan makna",
+    ),
+    "hint.semantic": (
+        "Adds cross-language sentence similarity to the timing rule, so an omitted "
+        "sentence or a long lag does not shift the following pairs. Needs an extra "
+        "package (sentence-transformers). The model (about 470 MB) is downloaded once.",
+        "Menambahkan kemiripan makna lintas bahasa ke aturan waktu, sehingga kalimat "
+        "yang dilewati atau jeda panjang tidak menggeser pasangan berikutnya. Perlu "
+        "pustaka tambahan (sentence-transformers). Modelnya (±470 MB) diunduh sekali.",
     ),
     "btn.analyze": ("Transcribe & Analyze", "Transcribe & Analyze"),
     "btn.processing": ("Processing...", "Memproses..."),
@@ -209,6 +233,12 @@ STRINGS: dict[str, tuple[str, str]] = {
         "Analisis selesai. Buka Editor Waveform untuk mengoreksi timestamp, "
         "atau Hasil Lag untuk melihat hasil.",
     ),
+    "st.outside_window": (
+        "{count} target-language utterance(s) before the source started or after the "
+        "task ended were left out of pairing.",
+        "{count} ujaran BSa sebelum sumber mulai atau sesudah tugas selesai tidak "
+        "ikut dipasangkan.",
+    ),
     "st.analysis_failed": ("Analysis failed.", "Analisis gagal."),
     "st.mode": ("Interpreting mode: {mode}.", "Mode interpreting: {mode}."),
     "st.pair_created": (
@@ -235,7 +265,35 @@ STRINGS: dict[str, tuple[str, str]] = {
         "Pairs re-aligned with DTW (sentence alignment).",
         "Pasangan diselaraskan ulang dengan DTW (alignment kalimat).",
     ),
+    "st.realigned_semantic": (
+        "Pairs re-aligned by timing and meaning.",
+        "Pasangan diselaraskan ulang dengan waktu dan makna.",
+    ),
+    "st.semantic": (
+        "Pairing by timing and meaning...",
+        "Memasangkan dengan waktu dan makna...",
+    ),
+    "msg.semantic_missing": (
+        "Pairing by timing and meaning needs the optional package sentence-transformers, "
+        "which is not installed.\n\nInstall it with:\npip install -r requirements-semantic.txt"
+        "\n\nContinue with timing-only pairing?",
+        "Pemasangan dengan waktu dan makna memerlukan pustaka opsional "
+        "sentence-transformers, yang belum terpasang.\n\nPasang dengan:\n"
+        "pip install -r requirements-semantic.txt\n\nLanjutkan dengan pemasangan waktu saja?",
+    ),
+    "msg.semantic_failed": (
+        "Pairing by timing and meaning failed, so timing-only pairing was used.\n\n{error}",
+        "Pemasangan dengan waktu dan makna gagal, jadi dipakai pemasangan waktu saja.\n\n{error}",
+    ),
     "st.session_saved": ("Session saved: {name}", "Sesi tersimpan: {name}"),
+    "msg.session_audio_missing": (
+        "The session was loaded, but these audio files were not found, so the "
+        "Waveform Editor has no sound for them:\n\n{files}\n\nChoose the files "
+        "again with Choose SL/TL File, then save the session.",
+        "Sesi dimuat, tetapi file audio berikut tidak ditemukan sehingga Editor "
+        "Waveform tidak bersuara:\n\n{files}\n\nPilih ulang file lewat Pilih "
+        "File BSu/BSa, lalu simpan sesi.",
+    ),
     "st.session_loaded": (
         "Session loaded: {name}. All pairs and manual corrections restored.",
         "Sesi dimuat: {name}. Semua pasangan dan koreksi manual dipulihkan.",
