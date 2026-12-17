@@ -74,7 +74,7 @@ pipeline that is normally done by hand in tools such as ELAN:
 
 ### Option A — Windows portable build (no Python needed)
 
-1. Download `EVSAE-portable (Windows).zip` from the
+1. Download `EVSAE-portable-Windows.zip` from the
    [Releases](../../releases) page.
 2. Extract the whole archive to a folder (do not run it from inside the zip).
 3. Double-click `EVSAE.exe`.

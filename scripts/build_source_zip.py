@@ -1,4 +1,4 @@
-"""Buat release/EVSAE-source (Linux-MacOS).zip dari source code terkini.
+"""Buat release/EVSAE-source-macOS-Linux.zip dari source code terkini.
 
 Dipakai sebagai pengganti Compress-Archive (PowerShell 5.1), yang menulis
 pemisah folder "\\" sehingga di macOS file bisa terekstrak sebagai
@@ -19,7 +19,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-OUTPUT = ROOT / "release" / "EVSAE-source (Linux-MacOS).zip"
+OUTPUT = ROOT / "release" / "EVSAE-source-macOS-Linux.zip"
 TOP = "EVSAE"  # folder induk di dalam zip
 
 FILES = [

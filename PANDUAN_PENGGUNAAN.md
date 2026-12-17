@@ -31,7 +31,7 @@ Manual lengkap dari input rekaman sampai koreksi segmen & pasangan.
 ## 1. Menjalankan Aplikasi
 
 **Versi portable (Windows, tanpa install):**
-1. Ekstrak `EVSAE-portable (Windows).zip` ke sebuah folder
+1. Ekstrak `EVSAE-portable-Windows.zip` ke sebuah folder
 2. Jalankan `EVSAE.exe`
 
 **Dari source code (Windows/macOS/Linux):**
@@ -42,7 +42,7 @@ python interpreter_lag_gui.py
 
 **macOS (paling mudah):**
 1. Pasang Python 3.12 dari python.org.
-2. Ekstrak `EVSAE-source (Linux-MacOS).zip`, lalu klik dua kali `EVSAE_macOS.command`.
+2. Ekstrak `EVSAE-source-macOS-Linux.zip`, lalu klik dua kali `EVSAE_macOS.command`.
    Bila diblokir macOS: klik kanan file itu → **Open** → **Open**.
 3. Run pertama memasang dependensi otomatis (butuh internet, beberapa menit).
    Transkripsi di Mac berjalan di CPU; di Mac Apple Silicon model *medium* masih nyaman dipakai.

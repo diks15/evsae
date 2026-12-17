@@ -6,7 +6,7 @@
 #   .\scripts\build_portable.ps1 -IncludeModels @("small","medium")
 #   .\scripts\build_portable.ps1 -SkipZip           -> hanya folder dist, tanpa zip
 #
-# Hasil: release\EVSAE.zip
+# Hasil: release\EVSAE-portable-Windows.zip
 # Catatan: PyInstaller tidak bisa cross-compile - build macOS harus dilakukan di Mac.
 param(
     [string[]]$IncludeModels = @("small"),
@@ -19,7 +19,7 @@ $Root = Split-Path -Parent $PSScriptRoot
 $AppName = "EVSAE"
 $DistApp = Join-Path $Root "dist\$AppName"
 $ReleaseDir = Join-Path $Root "release"
-$ZipPath = Join-Path $ReleaseDir "$AppName-portable.zip"
+$ZipPath = Join-Path $ReleaseDir "$AppName-portable-Windows.zip"
 
 Set-Location $Root
 

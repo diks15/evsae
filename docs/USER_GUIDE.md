@@ -22,7 +22,7 @@ this guide is available in [PANDUAN_PENGGUNAAN.md](../PANDUAN_PENGGUNAAN.md).
 ## 1. Starting the application
 
 **Windows portable build (no installation):** extract
-`EVSAE-portable (Windows).zip` to a folder and run `EVSAE.exe`.
+`EVSAE-portable-Windows.zip` to a folder and run `EVSAE.exe`.
 
 **From source (Windows, macOS, Linux):**
 
