@@ -279,7 +279,7 @@ built on a Mac.
   Universitas Pendidikan Indonesia
 - **Dewi Kusrini**, Japanese Language Education Study Program, Universitas
   Pendidikan Indonesia
-- **Inanti Pinintakasih**, International Language Institute (LBI), Universitas
+- **Inanti Pinintakasih Diran**, International Language Institute (LBI), Universitas
   Indonesia
 - **Diki Fahrizal**, Master Program in Electrical Engineering, Institut
   Teknologi Bandung
