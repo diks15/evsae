@@ -307,4 +307,4 @@ to evaluate it.
 ## Acknowledgements
 
 Developed at the Faculty of Language and Literature Education (FPBS),
-Universitas Pendidikan Indonesia, with funding from BIMA Kemdiktisaintek.
+Universitas Pendidikan Indonesia, with funding from RKI 2026, Kemdiktisaintek.

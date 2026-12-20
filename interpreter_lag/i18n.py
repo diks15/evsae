@@ -31,9 +31,9 @@ STRINGS: dict[str, tuple[str, str]] = {
     ),
     "app.footer": (
         "Faculty of Language and Literature Education  ·  Universitas Pendidikan Indonesia"
-        "  ·  Funded by BIMA Kemdiktisaintek",
+        "  ·  Funded by RKI 2026, Kemdiktisaintek",
         "Fakultas Pendidikan Bahasa dan Sastra  ·  Universitas Pendidikan Indonesia"
-        "  ·  Didanai oleh BIMA Kemdiktisaintek",
+        "  ·  Didanai oleh RKI 2026, Kemdiktisaintek",
     ),
     # ------------------------------------------------------------ panel kiri
     "side.input1": ("Input 1 · Source Language (SL)", "Input 1 · Bahasa Sumber (BSu)"),
