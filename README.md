@@ -39,6 +39,7 @@ pipeline that is normally done by hand in tools such as ELAN:
 - [Repository structure](#repository-structure)
 - [Building the distributables](#building-the-distributables)
 - [Documentation](#documentation)
+- [Authors](#authors)
 - [Citing EVSAE](#citing-evsae)
 - [Licence](#licence)
 - [Support and contributing](#support-and-contributing)
@@ -267,6 +268,21 @@ built on a Mac.
 - [PANDUAN_PENGGUNAAN.md](PANDUAN_PENGGUNAAN.md): user manual (Bahasa Indonesia)
 - [scripts/README.md](scripts/README.md): build and research scripts
 - [CHANGELOG.md](CHANGELOG.md): version history
+
+## Authors
+
+- **Susi Septaviana Rakhmawati** (corresponding author), English Language and
+  Literature Study Program, Universitas Pendidikan Indonesia
+- **Eri Kurniawan**, English Language and Literature Study Program,
+  Universitas Pendidikan Indonesia
+- **Ruswan Dallyono**, English Language and Literature Study Program,
+  Universitas Pendidikan Indonesia
+- **Dewi Kusrini**, Japanese Language Education Study Program, Universitas
+  Pendidikan Indonesia
+- **Inanti Pinintakasih**, International Language Institute (LBI), Universitas
+  Indonesia
+- **Diki Fahrizal**, Master Program in Electrical Engineering, Institut
+  Teknologi Bandung
 
 ## Citing EVSAE
 
