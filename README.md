@@ -273,16 +273,14 @@ built on a Mac.
 
 - **Susi Septaviana Rakhmawati** (corresponding author), English Language and
   Literature Study Program, Universitas Pendidikan Indonesia
-- **Eri Kurniawan**, English Language and Literature Study Program,
-  Universitas Pendidikan Indonesia
+- **Diki Fahrizal**, Master Program in Electrical Engineering, Institut
+  Teknologi Bandung
 - **Ruswan Dallyono**, English Language and Literature Study Program,
+  Universitas Pendidikan Indonesia
+- **Eri Kurniawan**, English Language and Literature Study Program,
   Universitas Pendidikan Indonesia
 - **Dewi Kusrini**, Japanese Language Education Study Program, Universitas
   Pendidikan Indonesia
-- **Inanti Pinintakasih Diran**, International Language Institute (LBI), Universitas
-  Indonesia
-- **Diki Fahrizal**, Master Program in Electrical Engineering, Institut
-  Teknologi Bandung
 
 ## Citing EVSAE
 
